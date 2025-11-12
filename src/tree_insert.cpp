@@ -1,0 +1,31 @@
+#include "tree.h"
+
+//--------------------------------------------------------------------------------
+
+tree_err_t 
+TreeInsert (TreeContext_t* TreeContext, tree_data_t val, TreeNode_t* ParentNode, tree_data_t cond)
+{
+    DEBUG_ASSERT (ParentNode  != NULL);
+    DEBUG_ASSERT (TreeContext != NULL);
+fprintf (stderr, "salam");
+    ParentNode->cond_true  = MyAlloc (TreeContext, 1);
+    ParentNode->cond_false = MyAlloc (TreeContext, 1);
+
+    if (ParentNode->cond_false == NULL || ParentNode->cond_true == NULL) {
+        PRINTERR (TREE_ALLOC_ERR);
+        return   (TREE_ALLOC_ERR);
+    }
+fprintf (stderr, "salam1");
+    ParentNode->cond_false->prev_node = ParentNode;
+    ParentNode->cond_true ->prev_node = ParentNode;
+    ParentNode->cond_false->status = WORD;
+    ParentNode->cond_true ->status = WORD;
+    strcpy (ParentNode->cond_false->data, ParentNode->data);
+    strcpy (ParentNode->cond_true ->data, val);
+    strcpy (ParentNode->data, cond);
+    ParentNode->status = COND;
+    TreeContext->size += 2;
+    return TREE_SUCCESS;
+}
+
+//--------------------------------------------------------------------------------
