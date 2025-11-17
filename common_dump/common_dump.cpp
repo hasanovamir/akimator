@@ -44,7 +44,7 @@ R"(digraph ListDump {
     
 )";
 
-    fprintf (dot_file, title);
+    fprintf (dot_file, "%s", title);
 }
 
 //--------------------------------------------------------------------------------
@@ -163,7 +163,7 @@ TreeFillHtml (TreeContext_t* TreeContext, const char* file_name)
     snprintf (string, MAXSTRINGSIZE, "\t<h2>CALL = #%d</h2>\n\t<p>HEAD = %p</p>\n\t<img src=\"%s\">\n\n", 
         TreeContext->num_calls, TreeContext->head, file_name);
 
-    fprintf (html_file, string);
+    fprintf (html_file, "%s", string);
 
     fclose (html_file);
 

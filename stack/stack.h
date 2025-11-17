@@ -61,14 +61,16 @@ stack_err_t downsize_array_if_need     (stack_t* stk                           )
 //————————————————————————————————————————————————————————————————————————————————
 
 #ifndef N_DEBUG
+#ifndef DEBUG_ASSERT
 #define DEBUG_ASSERT(cond)\
-if (!cond)\
+if (!(cond))\
 {\
     fprintf(stderr, "%s in %s:%d func:%s\n", #cond, __FILE__, __LINE__, __PRETTY_FUNCTION__);\
     exit(1);\
 }
 #else
 #define DEBUG_ASSERT() 
+#endif //DEBUG_ASSERT 
 #endif //N_DEBUG
 
 //————————————————————————————————————————————————————————————————————————————————

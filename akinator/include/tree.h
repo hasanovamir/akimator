@@ -21,6 +21,8 @@ const int ALLOCSTARTCAPACITY = 1024;
 const int MAXSTRINGSIZE      = 256;
 const int MAXCOMMANDSIZE     = 128;
 const int MAXFILENAMESIZE    = 32;
+const int COMMONSTACKSIZE    = 128;
+const int CommonStringSize   = 100;
 
 //————————————————————————————————————————————————————————————————————————————————
 
@@ -30,6 +32,8 @@ typedef enum
     TREE_OPEN_FILE_ERR,
     TREE_SYS_FUNC_ERR,
     TREE_ALLOC_ERR,
+    TREE_INVALID_FILE_SIZE,
+    TREE_NO_WORD_IN_SPACE,
 } tree_err_t;
 
 //————————————————————————————————————————————————————————————————————————————————
@@ -67,29 +71,36 @@ struct TreeContext_t {
 
 int         GetAnswer           (void);
 int         GetOperationIdx     (void);
+void        CleanBuffer         (void);
+void        PrintNode           (const TreeNode_t* Node, char* NodeBuffer);
+void        PrintWordDescription (TreeNode_t* CurNode, stack_t* stack, const char* word);
 void        TreeDestroy         (TreeContext_t* TreeContext);
 tree_err_t  TreeInit            (TreeContext_t* TreeContext);
 tree_err_t  TreeInit            (TreeContext_t* TreeContext);
 tree_err_t  UserInteraction     (TreeContext_t* TreeContext);
 tree_err_t  GuessWord           (TreeContext_t* TreeContext);
 tree_err_t  DescribeWord        (TreeContext_t* TreeContext);
+tree_err_t  WriteTreeToFile     (TreeContext_t* TreeContext);
+tree_err_t  CompareWords        (TreeContext_t* TreeContext);
 TreeNode_t* MyAlloc             (TreeContext_t* TreeContext, int count);
 TreeNode_t* TreeSearchNode      (TreeContext_t* TreeContext, const char* word);
-tree_err_t  TreeSearchIteration (TreeNode_t* CurNode, stack_t* stack, int* status, char* letter);
+tree_err_t  MakeNode            (TreeContext_t* TreeContext, TreeNode_t** Node);
+tree_err_t  ReadBuffer          (char* buffer, const char* FileName, int size);
+tree_err_t  TreeReadDataBase    (TreeContext_t* TreeContext, const char* FileName);
+TreeNode_t* ReadNode            (TreeContext_t* TreeContext, TreeNode_t* ParentNode, char* buffer, int* pos);
+tree_err_t  AkinatorStart       ( TreeContext_t* TreeContext );
+tree_err_t  TreeSearchIteration (TreeNode_t** CurNode, stack_t* stack, int* status, char* letter);
 tree_err_t  TreeInsert          (TreeContext_t* TreeContext, tree_data_t val, TreeNode_t* ParentNode, tree_data_t cond);
-
-//————————————————————————————————————————————————————————————————————————————————
-
-#ifndef N_DEBUG
-#define DEBUG_ASSERT(cond)\
-if (!cond)\
-{\
-    fprintf(stderr, COLOR_RED "%s" COLOR_RESET " in %s:%d func:%s\n", #cond, __FILE__, __LINE__, __PRETTY_FUNCTION__);\
-    exit(1);\
-}
-#else
-#define DEBUG_ASSERT(cond) ;
-#endif //N_DEBUG
+tree_err_t 
+PrintWordsCompare (const char* word_1, const char* word_2, stack_t* stack_1, stack_t* stack_2, TreeNode_t* Node_1, TreeNode_t* Node_2);
+tree_err_t 
+CheckForWords (TreeNode_t* CurNode_1, TreeNode_t* CurNode_2);
+void 
+PrintWordDescription (TreeNode_t* CurNode, stack_t* stack, const char* word);
+tree_err_t 
+GetWordDescription (TreeContext_t* TreeContext, TreeNode_t* Node, stack_t* stack);
+tree_err_t 
+CompareWords (TreeContext_t* TreeContext);
 
 //————————————————————————————————————————————————————————————————————————————————
 

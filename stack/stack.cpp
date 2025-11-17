@@ -44,13 +44,13 @@ stack_err_t stack_pop (stack_t* stk, stack_data_t* val_pointer)
 {
     if (stk->size == 0)
     {
-        val_pointer = NULL;
+        val_pointer->PrevNode = NULL;
         return STACK_NO_EL_TO_POP;
     }
 
     RETURN_IF_STACK_ERR (downsize_array_if_need (stk));
 
-    *val_pointer = stk->data[stk->size];
+    *val_pointer = stk->data[stk->size--];
     
     return STACK_SUCCESS;
 }
