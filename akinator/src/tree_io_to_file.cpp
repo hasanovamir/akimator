@@ -1,5 +1,6 @@
 #include "tree.h"
 #include "general_io_file_func.h"
+#include "list.h"
 
 //--------------------------------------------------------------------------------
 
@@ -8,7 +9,7 @@ WriteTreeToFile (TreeContext_t* TreeContext)
 {
     DEBUG_ASSERT (TreeContext != NULL);
 
-    FILE* file = fopen ("tree_data_base.txt", "w");
+    FILE* file = fopen ("tree_data_base_1.txt", "w");
 
     if (file == NULL) {
         PRINTERR (TREE_OPEN_FILE_ERR);
@@ -41,7 +42,7 @@ PrintNode (const TreeNode_t* Node, char* NodeBuffer)
     strcat (NodeBuffer, "(");
 
     char string[MAXSTRINGSIZE] = "";
-    sprintf (string, "\"%s\"", Node->data);
+    sprintf (string, "\"%s\"", Node->node_data);
 
     strcat (NodeBuffer, string);
 
@@ -78,7 +79,7 @@ ReadNode (TreeContext_t* TreeContext, TreeNode_t* ParentNode, char* buffer, int*
 
         MakeNode (TreeContext, &NewNode);
 
-        strncpy (NewNode->data, buffer + *pos, offset);
+        strncpy (NewNode->node_data, buffer + *pos, offset);
 
         NewNode->prev_node = ParentNode;
 

@@ -44,7 +44,7 @@ stack_err_t stack_pop (stack_t* stk, stack_data_t* val_pointer)
 {
     if (stk->size == 0)
     {
-        val_pointer->PrevNode = NULL;
+        val_pointer->prev_node = NULL;
         return STACK_NO_EL_TO_POP;
     }
 

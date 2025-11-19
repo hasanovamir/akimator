@@ -1,5 +1,6 @@
-#include "tree.h"
+#include "akinator.h"
 #include "common_dump.h"
+#include "list.h"
 
 //--------------------------------------------------------------------------------
 
@@ -26,6 +27,12 @@ UserInteraction (TreeContext_t* TreeContext)
             TreeDump (TreeContext);
         }
         else if (oper_idx == 5) {
+            if (WriteTreeToFile (TreeContext)) {
+                return TREE_OPEN_FILE_ERR;
+            }
+            return TREE_SUCCESS;
+        }
+        else if (oper_idx == 6) {
             return TREE_SUCCESS;
         }
     }
@@ -41,7 +48,7 @@ UserInteraction (TreeContext_t* TreeContext)
 int 
 GetOperationIdx (void)
 {
-    printf ("Enter index of one of the following commands:\n1: Guessing your word\n2: Description of the word\n3: Compare words\n4: Tree output\n5: Exit\n");
+    printf ("Enter index of one of the following commands:\n1: Guessing your word\n2: Description of the word\n3: Compare words\n4: Tree output\n5: Save and Exit\n6: Exit\n");
 
     int oper_idx = 0;
 
@@ -50,9 +57,9 @@ GetOperationIdx (void)
             break;
         }
 
-        while (getchar () != '\n') ;
+        CleanBuffer ();
 
-        printf ("Enter index of one of the following commands:\n1: Guessing your word\n2: Description of the word\n3: Compare words\n4: Tree output\n5: Exit\n");
+        printf ("Enter index of one of the following commands:\n1: Guessing your word\n2: Description of the word\n3: Compare words\n4: Tree output\n5: Save and Exit\n6: Exit\n");
     }
 
     return oper_idx;
@@ -66,10 +73,10 @@ GuessWord (TreeContext_t* TreeContext)
     DEBUG_ASSERT (TreeContext != NULL);
 
     TreeNode_t* CurNode = TreeContext->head;
-    int Answer = 0;
+    char Answer = 0;
 
     while (true) {
-        printf ("Is it %s?\n", CurNode->data);
+        printf ("Is it %s?\n", CurNode->node_data);
 
         Answer = GetAnswer ();
 
@@ -93,11 +100,11 @@ GuessWord (TreeContext_t* TreeContext)
                 char NewWord[MAXSTRINGSIZE] = "";
                 char Difference[MAXSTRINGSIZE] = "";
 
-                scanf ("%s", NewWord);
+                ScanWord (NewWord);
 
-                printf ("Please write the difference between %s and %s\n%s is ... ", NewWord, CurNode->data, NewWord);
+                printf ("Please write the difference between %s and %s\n%s is ... ", NewWord, CurNode->node_data, NewWord);
 
-                scanf ("%s", Difference);
+                ScanWord (Difference);
 
                 if (TreeInsert (TreeContext, NewWord, CurNode, Difference)) {
                     return TREE_ALLOC_ERR;
@@ -140,11 +147,11 @@ DescribeWord (TreeContext_t* TreeContext)
 {
     DEBUG_ASSERT (TreeContext != NULL);
 
-    char word[MAXSTRINGSIZE] = "";
-
     printf ("Enter the word which you want to describe: ");
 
-    scanf ("%s", word);
+    char word[COMMONSTRINGSIZE] = "";
+
+    ScanWord (word);
 
     TreeNode_t* CurNode = TreeSearchNode (TreeContext, word);
 
@@ -174,13 +181,12 @@ TreeSearchNode (TreeContext_t* TreeContext, const char* word)
     char letter = 0;
     int  status = 0;
     stack_t stack = {};
-    TreeNode_t* CurNode = TreeContext->head; 
-    int j = 0;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   //амир лох         
+    TreeNode_t* CurNode = TreeContext->head;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  //амир лох         
 
     stack_init (&stack, COMMONSTACKSIZE);
 
     for (int i = 0; i < TreeContext->size; i++) {
-        if (strcmp (CurNode->data, word) == 0) {
+        if (strcmp (CurNode->node_data, word) == 0) {
             stack_destroy (&stack);
             return CurNode;
         }
@@ -189,15 +195,20 @@ TreeSearchNode (TreeContext_t* TreeContext, const char* word)
         }
         else if (letter == 'L') {
             CurNode = CurNode->cond_false;
+
+            if (strcmp (CurNode->node_data, word) == 0) {
+            stack_destroy (&stack);
+            return CurNode;
+        }
             status = 0;
             TreeSearchIteration (&CurNode, &stack, &status, &letter);
         }
         else if (letter == 'R') {
             stack_data_t prev_data = {};
             stack_pop (&stack, &prev_data);
-            CurNode = (TreeNode_t*) (prev_data.PrevNode);
+            CurNode = (TreeNode_t*) (prev_data.prev_node);
             status = 1;
-            letter = prev_data.PrevEdge;
+            letter = prev_data.prev_edge;
         }
     }
 
@@ -226,9 +237,9 @@ TreeSearchIteration (TreeNode_t** CurNode, stack_t* stack, int* status, char* le
     else {
         stack_data_t prev_data = {};
         stack_pop (stack, &prev_data);
-        (*CurNode) = (TreeNode_t*) (prev_data.PrevNode);
+        (*CurNode) = (TreeNode_t*) (prev_data.prev_node);
         *status = 1;
-        *letter = prev_data.PrevEdge;
+        *letter = prev_data.prev_edge;
     }
 
     return TREE_SUCCESS;
@@ -260,7 +271,8 @@ CompareWords (TreeContext_t* TreeContext)
 
     printf ("Enter the words which you want to compare: ");
 
-    scanf ("%s %s", word_1, word_2);
+    ScanWord (word_1);
+    ScanWord (word_2);
 
     TreeNode_t* CurNode_1 = TreeSearchNode (TreeContext, word_1);
     TreeNode_t* CurNode_2 = TreeSearchNode (TreeContext, word_2);
@@ -313,7 +325,7 @@ GetWordDescription (TreeContext_t* TreeContext, TreeNode_t* CurNode, stack_t* st
         CurNode = CurNode->prev_node;
 
         if ((CurNode != NULL) && CurNode->cond_true == OldNode) {
-        letter = 'Y';
+            letter = 'Y';
         }
         else {
             letter = 'N';
@@ -329,28 +341,14 @@ void
 PrintWordDescription (TreeNode_t* CurNode, stack_t* stack, const char* word)
 {
     stack_data_t prev_data = {};
+
     stack_pop (stack, &prev_data);
 
-    CurNode = (TreeNode_t*) (prev_data.PrevNode);
-    char letter = prev_data.PrevEdge;
+    CurNode = (TreeNode_t*) (prev_data.prev_node);
 
     printf ("%s is", word);
 
-    while (CurNode != NULL) {
-        if (letter == 'Y') {
-            printf (" %s,", CurNode->data);
-        }
-        else {
-            printf (" no %s,", CurNode->data);
-        }
-
-        if (stack_pop (stack, &prev_data) == STACK_NO_EL_TO_POP) {
-            break;
-        }
-
-        CurNode = (TreeNode_t*) (prev_data.PrevNode);
-        letter = prev_data.PrevEdge;
-    }
+    PrintWordParameters (CurNode, stack, prev_data);
 
     printf ("\n");
 }
@@ -394,21 +392,21 @@ PrintWordsCompare (const char* word_1, const char* word_2, stack_t* stack_1, sta
     stack_pop (stack_1, &prev_data_1);
     stack_pop (stack_2, &prev_data_2);
 
-    CurNode_1 = (TreeNode_t*) (prev_data_1.PrevNode);
-    CurNode_2 = (TreeNode_t*) (prev_data_2.PrevNode);
+    CurNode_1 = (TreeNode_t*) (prev_data_1.prev_node);
+    CurNode_2 = (TreeNode_t*) (prev_data_2.prev_node);
 
-    letter_1 = prev_data_1.PrevEdge;
-    letter_2 = prev_data_2.PrevEdge;
+    letter_1 = prev_data_1.prev_edge;
+    letter_2 = prev_data_2.prev_edge;
 
     if (letter_1 == letter_2) {
         printf ("%s and %s", word_1, word_2);
 
         while (letter_1 == letter_2) {
             if (letter_1 == 'Y') {
-                printf (" %s,", CurNode_1->data);
+                printf (" %s,", CurNode_1->node_data);
             }
             else {
-                printf (" no %s,", CurNode_1->data);
+                printf (" no %s,", CurNode_1->node_data);
             }
 
             if (stack_pop (stack_1, &prev_data_1) == STACK_NO_EL_TO_POP) {
@@ -417,46 +415,22 @@ PrintWordsCompare (const char* word_1, const char* word_2, stack_t* stack_1, sta
             if (stack_pop (stack_2, &prev_data_2) == STACK_NO_EL_TO_POP) {
                 break;
             }
-            CurNode_1 = (TreeNode_t*) (prev_data_1.PrevNode);
-            CurNode_2 = (TreeNode_t*) (prev_data_2.PrevNode);
+            CurNode_1 = (TreeNode_t*) (prev_data_1.prev_node);
+            CurNode_2 = (TreeNode_t*) (prev_data_2.prev_node);
 
-            letter_1 = prev_data_1.PrevEdge;
-            letter_2 = prev_data_2.PrevEdge;
+            letter_1 = prev_data_1.prev_edge;
+            letter_2 = prev_data_2.prev_edge;
         }
         
-        printf ("but");
-        while (CurNode_1 != NULL) {
-            if (letter_1 == 'Y') {
-                printf (" %s,", CurNode_1->data);
-            }
-            else {
-                printf (" no %s,", CurNode_1->data);
-            }
+        printf ("but %s", word_1);
 
-            if (stack_pop (stack_1, &prev_data_1) == STACK_NO_EL_TO_POP) {
-                break;
-            }
+        PrintWordParameters (CurNode_1, stack_1, prev_data_1);
 
-            CurNode_1 = (TreeNode_t*) (prev_data_1.PrevNode);
-            letter_1 = prev_data_1.PrevEdge;
-        }
+        printf ("\nwhile %s", word_2);
 
-        printf ("while");
-        while (CurNode_2 != NULL) {
-            if (letter_2 == 'Y') {
-                printf (" %s,", CurNode_2->data);
-            }
-            else {
-                printf (" no %s,", CurNode_2->data);
-            }
+        PrintWordParameters (CurNode_2, stack_2, prev_data_2);
 
-            if (stack_pop (stack_2, &prev_data_2) == STACK_NO_EL_TO_POP) {
-                break;
-            }
-
-            CurNode_2 = (TreeNode_t*) (prev_data_2.PrevNode);
-            letter_2 = prev_data_2.PrevEdge;
-        }
+        printf ("\n");
     }
     else {
         stack_push (stack_1, prev_data_1);
@@ -468,6 +442,40 @@ PrintWordsCompare (const char* word_1, const char* word_2, stack_t* stack_1, sta
     }
 
     return TREE_SUCCESS;
+}
+
+//--------------------------------------------------------------------------------
+
+void 
+PrintWordParameters (TreeNode_t* CurNode, stack_t* stack, stack_data_t prev_data)
+{
+    char letter = prev_data.prev_edge;
+
+    while (CurNode != NULL) {
+            if (letter == 'Y') {
+                printf (" %s,", CurNode->node_data);
+            }
+            else {
+                printf (" no %s,", CurNode->node_data);
+            }
+
+            if (stack_pop (stack, &prev_data) == STACK_NO_EL_TO_POP) {
+                break;
+            }
+
+            CurNode = (TreeNode_t*) (prev_data.prev_node);
+            letter = prev_data.prev_edge;
+        }
+}
+
+//--------------------------------------------------------------------------------
+
+void 
+ScanWord (char* word)
+{
+    CleanBuffer ();
+
+    scanf ("%[^\n]", word);
 }
 
 //--------------------------------------------------------------------------------

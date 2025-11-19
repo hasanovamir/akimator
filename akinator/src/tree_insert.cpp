@@ -1,12 +1,10 @@
 #include "tree.h"
+#include "list.h"
 
 //--------------------------------------------------------------------------------
 
 tree_err_t 
-TreeInsert (TreeContext_t* TreeContext,
-            tree_data_t    val, 
-            TreeNode_t*    ParentNode,
-            tree_data_t    cond)
+TreeInsert (TreeContext_t* TreeContext, tree_data_t val, TreeNode_t* ParentNode, tree_data_t cond)
 {
     DEBUG_ASSERT (ParentNode  != NULL);
     DEBUG_ASSERT (TreeContext != NULL);
@@ -25,9 +23,11 @@ TreeInsert (TreeContext_t* TreeContext,
     ParentNode->cond_false->status = WORD;
     ParentNode->cond_true ->status = WORD;
     
-    strcpy (ParentNode->cond_false->data, ParentNode->data);
-    strcpy (ParentNode->cond_true ->data, val);
-    strcpy (ParentNode->data, cond);
+    strcpy (ParentNode->cond_false->node_data, ParentNode->node_data);
+
+    strcpy (ParentNode->cond_true ->node_data, val);
+    
+    strcpy (ParentNode->node_data, cond);
     
     ParentNode->status = COND;
     

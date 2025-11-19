@@ -1,7 +1,7 @@
-#include "tree.h"
+#include "akinator.h"
+#include "list.h"
 
 //--------------------------------------------------------------------------------
-
 
 /*
     PascalCase
@@ -9,15 +9,23 @@
     snake_case
 */
 
-int main (              void                )
+int main ()
 {
-    TreeContext_t TreeContext = {};
+    MyAllocContext_t AllocContext = {};
 
-    AkinatorStart (&TreeContext);
+    TreeContext_t TreeContext = {.MyAllocContext = &AllocContext};
+    
+    do {
 
-    UserInteraction (&TreeContext);
+    if (AkinatorStart (&TreeContext)) {
+        break;
+    }
+    
+    if (UserInteraction (&TreeContext)) {
+        break;
+    }
 
-    WriteTreeToFile (&TreeContext);
+    } while (0);
 
     TreeDestroy (&TreeContext);
 

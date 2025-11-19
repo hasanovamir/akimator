@@ -55,7 +55,7 @@ MakeDumpNode (FILE* dot_file, TreeNode_t* Node)
     DEBUG_ASSERT (dot_file != NULL);
 
     fprintf (dot_file, "\tnode%d [label=\"{<data> data:%s | <idx> idx:%d | <ptr> ptr:%p | {<cond_true> cond_true=%p | <cond_false> cond_false=%p } }\", style=filled, color=lime];\n", 
-        Node->idx, Node->data, Node->idx, Node, Node->cond_true, Node->cond_false);
+        Node->idx, Node->node_data, Node->idx, Node, Node->cond_true, Node->cond_false);
 
     if (Node->cond_true)
         MakeDumpNode (dot_file, Node->cond_true);
