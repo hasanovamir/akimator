@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include <sys/stat.h>
+#include "../macros.h"
 
 //————————————————————————————————————————————————————————————————————————————————
 
@@ -18,8 +19,8 @@
 
 struct stack_data_t
 {
-    void* PrevNode;
-    char  PrevEdge;
+    void* prev_node;
+    char  prev_edge;
 } ;
 
 //————————————————————————————————————————————————————————————————————————————————
@@ -57,21 +58,6 @@ stack_err_t stack_destroy              (stack_t* stk                           )
 const char* error_stack_code_to_string (stack_err_t status                     );
 stack_err_t upsize_array_if_need       (stack_t* stk                           );
 stack_err_t downsize_array_if_need     (stack_t* stk                           );
-
-//————————————————————————————————————————————————————————————————————————————————
-
-#ifndef N_DEBUG
-#ifndef DEBUG_ASSERT
-#define DEBUG_ASSERT(cond)\
-if (!(cond))\
-{\
-    fprintf(stderr, "%s in %s:%d func:%s\n", #cond, __FILE__, __LINE__, __PRETTY_FUNCTION__);\
-    exit(1);\
-}
-#else
-#define DEBUG_ASSERT() 
-#endif //DEBUG_ASSERT 
-#endif //N_DEBUG
 
 //————————————————————————————————————————————————————————————————————————————————
 
